@@ -208,7 +208,7 @@
 
                button {
                    font-size: 16px;
-                   padding: 3px 4px;
+                   padding: 1px 6px;
                }
 
                h1 {
@@ -809,6 +809,9 @@
                 // 隱藏 SAN 顯示
                 document.getElementById("sanDisplay").style.display = "none";
 
+                //預先載入圖片
+                preloadJumpScareImages();
+
             });
 
             function startGame() {
@@ -1019,6 +1022,37 @@
                     searchCount++;
 
                 }
+            }
+
+            async function preloadJumpScareImages() {
+
+                const images = [
+                    "images/corridor_stu.png",
+                    "images/corridor.jpg",
+                    "images/professor.png",
+                    "images/card.jpg",
+                    "images/map.jpg",
+                    "images/AF.jpg",
+                    "images/BC.jpg",
+                    "images/B202.jpg",
+                    "images/prayerroom.png",
+                    "images/paper.png"
+                ];
+
+                for (const path of images) {
+
+                    const img = new Image();
+                    img.src = path;
+
+                    await new Promise(resolve => {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    });
+
+                    console.log("圖片載入完成：" + path);
+                }
+
+                console.log("所有圖片載入完畢！");
             }
         </script>
         <script src="js/san.js"></script>
