@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
     <head>
-        <meta charset="UTF-8">
+        <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
         <title>逃出理學院</title>
         <style>
             /* 彈窗背景遮罩 */
@@ -188,6 +188,40 @@
                 z-index: 100;
                 pointer-events: none;
             }
+
+           /* 手機版設定 */
+           @media screen and (max-width: 768px) {
+
+               body {
+                   font-size: 20px;
+               }
+
+               .gamePage {
+                   padding: 20px;
+                   padding-bottom: 60px;
+               }
+
+               button {
+                   font-size: 20px;
+                   padding: 12px 20px;
+               }
+
+               h1 {
+                   font-size: 32px;
+               }
+
+               h2 {
+                   font-size: 26px;
+               }
+
+               .sceneImage {
+                   max-width: 90%;
+                   max-height: 35vh;
+                   width: auto;
+                   height: auto;
+               }
+
+           } 
         </style>
     </head>
 
