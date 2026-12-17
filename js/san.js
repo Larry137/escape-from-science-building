@@ -7,7 +7,7 @@ let MAX_SAN = 100;
 const MIN_SAN = 40;
 
 // 每隔多少毫秒降低 1 SAN
-const SAN_INTERVAL = 5000;
+const SAN_INTERVAL = 3000;
 
 
 let gameStarted = false;
