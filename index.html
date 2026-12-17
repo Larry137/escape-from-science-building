@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8">
+        <title>逃出理學院</title>
+        <style>
+            /* 彈窗背景遮罩 */
+            .overlay {
+                display: none;
+
+                position: fixed;
+                top: 0;
+                left: 0;
+
+                width: 100%;
+                height: 100%;
+
+                background: rgba(0, 0, 0, 0.8);
+
+                justify-content: center;
+                align-items: center;
+
+                z-index: 9999;
+            }
+
+            /* 彈窗本體 */
+            .popup {
+                position: relative;
+
+                width: 80%;
+                max-width: 550px;
+                max-height: 80vh;
+
+                overflow-y: auto;
+
+                box-sizing: border-box;
+
+                background: #000000;
+                color: #aaaaaa;
+
+                border: 1px solid #77736B;
+                border-radius: 5px;
+
+                padding: 35px 30px 30px;
+
+                box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+            }
+
+            /* 關閉按鈕 */
+            .closeBtn {
+                position: absolute;
+
+                top: 10px;
+                right: 12px;
+
+                background: transparent;
+                color: #aaaaaa;
+
+                border: none;
+
+                font-size: 20px;
+                cursor: pointer;
+            }
+
+            .closeBtn:hover {
+                color: rgb(255, 255, 255);
+            }
+
+            /* 彈窗標題 */
+            .popup h2 {
+                margin-top: 0;
+                margin-bottom: 20px;
+                font-size: 24px;
+            }
+    
+            /* 彈窗內文 */
+            .popup p {
+                font-size: 16px;
+                line-height: 1.8;
+    
+                white-space: pre-line;
+            }
+    
+            /* 彈窗圖片 */
+            .popup img {
+                display: block;
+    
+                max-width: 100%;
+                max-height: 60vh;
+    
+                margin: 15px auto;
+    
+                object-fit: contain;
+            }
+
+            #sanDisplay {
+                position: fixed;
+
+                top: 10px;
+                right: 15px;
+
+                background-color: #d6d6d6;
+                color: rgb(0, 0, 0);
+
+                padding: 12px 20px;
+                border: 1px solid #888;
+                border-radius: 5px;
+
+                z-index: 1000;
+
+                transition: background-color 0.3s;
+            }
+
+            .sceneImage {
+                display: block;
+
+                width: 25vw;
+                max-width: auto;
+
+                max-height: 25vh;
+                height: 25vh;
+
+                margin-left: 0;
+                margin-right: auto;
+
+                object-fit: contain;
+            }
+
+            #jumpScare {
+                display: none;
+
+                position: fixed;
+                top: 0;
+                left: 0;
+
+                width: 100vw;
+                height: 100vh;
+
+                background-color: black;
+
+                z-index: 9999;
+
+                justify-content: center;
+                align-items: center;
+            }
+
+            #jumpScare img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+            body{
+                background-color: #000000;
+            }
+
+            .gamePage{
+                background-color: #000000;
+                color: #aaaaaa;
+                padding-bottom: 45px;
+                box-sizing: border-box;
+            }
+
+            .gamePage p {
+                text-align: left;
+            }
+
+            #gameFooter {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                box-sizing: border-box;
+
+                padding: 8px 15px;
+
+                background-color: rgba(0, 0, 0, 0.85);
+                color: #797979;
+            
+                font-size: 11px;
+                text-align: center;
+
+                display: flex;
+                justify-content: center;
+                gap: 20px;
+            
+                z-index: 100;
+                pointer-events: none;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div id="startScreen" class="gamePage">
+            <h1>逃出理學院</h1>
+            <p>
+                歡迎來到理學院。
+                <br>請仔細閱讀並遵守每一條規則。
+                <br>遊玩時san值每5秒會下降1點，請確保您的SAN值大於0，否則將導致精神崩潰。
+                <br>當畫面中有此
+                <span onclick="showText('真棒','就是這樣','#000000','#aaaaaa')" style="cursor: pointer; color: #06b7ed;">
+                    <b>【樣式】</b>
+                </span>
+                時，務必點擊。
+                <br>而
+                <span onclick="showText('欸？雲朵','噠噠噠噠噠','#000000','#aaaaaa')" style="cursor: pointer; color: #4a4a4a;">
+                    <b>【提示】</b>
+                </span>
+                可自行選擇是否要點擊。
+                <br>遊玩過程中會有提示，不照提示走也許會有意想不到的發現？
+                <br>警告：本遊戲含有微量恐怖元素。
+            </p>
+            <button onclick="startGame()">開始遊戲</button>
+        </div>
+
+        <!-- 彈窗背景 -->
+        <div id="popupOverlay" class="overlay" style="display: none;" onclick="closePopup(event)">
+
+            <!-- 彈窗本體 -->
+            <div class="popup" onclick="event.stopPropagation()">
+
+                <button class="closeBtn"
+                    onclick="closePopup()">
+                  ✕
+                </button>
+
+                <div id="popupContent"></div>
+
+            </div>
+        </div>
+
+        <div id="sanDisplay" style="display: none;">
+            SAN：<span id="sanValue">100</span>
+        </div>
+
+        <div id="ch1" class="gamePage" style="display:none;">
+            <h3>E202內</h3>
+            <p>
+                <br>教授：好的同學們，我們今天就上到這裡。
+                <br>教授：別忘記下週上課要小考。
+                <br>：什麼du dx，根本聽不懂。
+                <br>：好想上廁所，回來再收東西吧。
+                <br>（五分鐘後）
+                <br>：怎麼都沒人了！？算了收東西走人吧。
+                <br>：這是什麼……一張紙？
+                <span onclick="showText('理學院大樓規則','rule1','#d4d3c4','#000000')" style="cursor: pointer; color: #06b7ed;">
+                    <b>【查看】</b>
+                </span>
+                <br>：蛤……
+                <br>：誰在惡作劇啊
+                <br>：管他的，我要走了。
+            </p>
+            <button onclick="changePage('ch1-1')">離開教室</button>
+        </div>
+
+        <div id="rule1" style="display: none;">
+            <ol type="1">
+                <li>黑色是正確的，請相信黑色。</li>
+                <li>紅色<mark style="background-color: #2e0000;">會說謊，禁止</mark>相信紅色。</li>
+                <li>這裡沒有穿紅色衣服的學生，如果你看到紅衣學生，請勿對視並低頭加速離開。</li>
+                <li>非課堂相關人士禁止進入教室。</li>
+                <li>上課時請尊重老師。</li>
+                <li>進入實驗室請穿著實驗服及護目鏡。</li>
+                <li>為保持學生的身體健康，請走樓梯。</li>
+                <li>盡量將您的san值維持在40以上，如低於40，請前往祈禱室祈禱。</li>
+                <li>鑰匙會帶你找到出口。</li>
+                <li>E棟沒有樓梯，如果您在E棟看到了樓梯，請無視。</li>
+                <li>E303不存在，如果您看見E303，請無視。</li>
+                <li>這裡沒有G棟。</li>
+                <i style="color: #2e0000;"><li>藍色會騙人</li></i>
+            </ol>
+        </div>
+
+        <div id="ch1-1" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <img src="images/corridor.jpg" class="sceneImage">
+                <br>：怎麼天黑了，現在不是才4點嗎？
+                <br>：好暗，開個手電筒好了
+                <br>：！那是什麼？紅色的……？
+            </p>
+            <button onclick="decreaseSan(10); changePage('ch1-1.1'); showJumpScare('images/corridor_stu.png')">就看一眼</button>
+            <button onclick="changePage('stair')">左轉下樓</button>
+            <button onclick="changePage('ch1-2')">低頭快速通過</button>
+        </div>
+
+        <div id="ch1-1.1" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <br><span style="color: #de0000;">？？？：你…看到我了嗎…</span>
+                <br>：！！什什什麼東西？怎怎怎麼不見了
+                <br>【因看到紅衣學生，你的san值扣10】
+            </p>
+            <button onclick="changePage('ch1-2')">繼續</button>
+        </div>
+
+        <div id="stair" class="gamePage" style="display:none;">
+            <p>
+                <h1 style="color: #de0000;">違反規則</h1>
+                <h3>E棟樓梯？</h3>
+                <br>:這樓梯…怎麼…爬不完……
+                <br>:好……累……
+                <br><b>【E棟沒有樓梯。】</b>
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="ch1-2" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：我該往哪邊走呢？
+                <br><span onclick="showText('那是什麼','student-card','#000000','#aaaaaa')" style="cursor: pointer; color: #4a4a4a;">
+                    <b>【提示】</b>
+                </span>
+                <div id="student-card" style="display: none;">
+                    ：左邊地板上似乎有什麼？
+                </div>
+            </p>
+            <button onclick="changePage('ch2-1'); getItem('card')">左轉</button>
+            <button onclick="decreaseSan(10); changePage('ch3-0')">搭電梯</button>
+        </div>
+
+        <div id="ch2-1" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：疑？這是誰的？
+                <br>：正面被貼起來了？上面寫著B202
+                <br>：是要我往B202的意思嗎？
+            </p>
+            <button onclick="changePage('ch2-1.1')">前往B202</button>
+            <button onclick="decreaseSan(10); changePage('ch3-0')">返回搭電梯</button>
+        </div>
+
+        <div id="ch2-1.1" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <img src="images/AF.jpg" class="sceneImage">
+                <br>：B棟的話……順著指標走應該會到吧？
+            </p>
+            <button onclick="changePage('ch2-1.2')">順著指標走</button>
+        </div>
+
+        <div id="ch2-1.2" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <img src="images/BC.jpg" class="sceneImage">
+                <br>：啊看到B棟的指標了
+                <br>：看來不遠了
+            </p>
+            <button onclick="changePage('ch2-2')">繼續走</button>
+        </div>
+
+        <div id="ch2-2" class="gamePage" style="display:none;">
+            <h3>教室前</h3>
+            <p>
+               <img src="images/B202.jpg" class="sceneImage"> 
+                ：看來是這裡了
+                <br>：進去吧
+            </p>
+            <button onclick="decreaseSan(10); checkItem(['card'], 'ch2-2.1', 'professor2')">進教室</button>
+        </div>
+
+        <div id="ch2-2.1" class="gamePage" style="display:none;">
+            <h3>教室內</h3>
+            <p>
+                教授？：你遲到了。
+                <br>【教授很不高興，你的san值扣10】
+                <br>：（！？這教授怎麼沒有頭？而且教室怎麼只有我一個學生？）
+                <br>：……抱…抱歉教授。
+                <br>（你找了個空位置坐下）
+                <br>：什麼嘛，這又不是我的課……
+                <br>：好詭異
+                <br>嗯？這是什麼？
+                <span onclick="getItem('glasses')" style="cursor: pointer; color: #06b7ed;">
+                    <b>【拿取】</b>
+                </span>
+            </p>
+            <button onclick="changePage('professor1');showJumpScare('images/professor.png')">離開教室</button>
+            <button onclick="checkItem(['clothes'],'ch2-5','ch2-3')">等待下課</button>
+        </div>
+
+        <div id="professor1" class="gamePage" style="display:none;">
+            <h1 style="color: #de0000;">死亡</h1>
+            <p>
+                教授？：同學…現在是上課時間……
+                <br>【教授將你撕成碎片】
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="ch2-3" class="gamePage" style="display:none;">
+            <h3>教室外</h3>
+            <p>
+                ：呼，下課了
+                <br>：跟教授一對一還是太折磨人了
+                <br>：？樓下有人的聲音！？
+                <br>：竟然有人跟我一起被困在這裡嗎？
+            </p>
+            <button onclick="changePage('ch4-1')">下樓查看</button>
+        </div>
+
+        <div id="ch3-0" class="gamePage" style="display:none;">
+            <h3>電梯內</h3>
+            <p>
+                ？？？：同學…你怎麼在搭電梯……
+                <br><b>【學生就應該走樓梯，你的san值扣10】</b>
+                <br>：電梯裡只有我一個人欸，什麼鬼？
+                <br>：到一樓了，快走
+            </p>
+            <button onclick="changePage('ch3-1')">離開電梯</button>
+        </div>
+
+        <div id="ch3-1" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：這是…地圖？
+                <span onclick="showImg('地圖', 'images/map.jpg')" style="cursor: pointer; color: #06b7ed;">
+                    <b>【查看】</b>
+                </span>
+                <br>看來往A棟走會到門口！
+            </p>
+            <button onclick="changePage('ch3-1.1')">往A棟</button>
+        </div>
+
+        <div id="ch3-1.1" class="gamePage" style="display:none;">
+            <h3>門口？</h3>
+            <p>
+                ：蛤？門呢……？
+                <br>：看來只能去找其他門了
+            </p>
+            <button onclick="visitedprayer=true; changePage('ch3-2')">右轉</button>
+        </div>
+
+        <div id="ch3-2" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <img src="images/prayerroom.png" class="sceneImage">
+                <br>：原來那什麼規則說的祈禱是在這裡啊
+                <br>：不對，我記這個幹嘛
+                <br>：往前走吧
+            </p>
+            <button onclick="changePage('ch3-2.1')">繼續前進</button>
+        </div>
+
+        <div id="ch3-2.1" class="gamePage" style="display:none;">
+            <h3>側門口</h3>
+            <p>
+                ：蛤……
+                <br>：怎麼連這邊都……
+                <br>：我不會真的出不去了吧……
+                <br>：接下來能去的只有B棟了
+            </p>
+            <button onclick="changePage('ch4-1')">往B棟</button>
+        </div>
+
+        <div id="ch4-1" class="gamePage" style="display:none;">
+            <h3>健康中心門口</h3>
+            <p>
+                ：怎麼只有一張公告？
+                <span onclick="showImg('公告', 'images/paper.png')" style="cursor: pointer; color: #06b7ed;">
+                    <b>【查看】</b>
+                </span>
+                <br>：什麼啊…好毛……
+                <br>：被困在理學院者嗎…
+                <br>：看來這個D305是非去不可了
+                <br>：話說，為什麼健康中心的門沒鎖？
+            </p>
+            <button onclick="changePage('ch4-2'); getItem('clothes')">進入健康中心</button>
+            <button onclick="changePage('lab')">前往D305</button>
+        </div>
+
+        <div id="lab" class="gamePage" style="display:none;">
+            <h1 style="color: #de0000;">硫酸雨</h1>
+            <p>
+                ：為什麼…實驗室…會灑硫酸……
+                <br><b>【進入實驗室請穿著實驗服及護目鏡】</b>
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="ch4-2" class="gamePage" style="display:none;">
+            <h3>健康中心內</h3>
+            <p>
+                ：果然這裡會有白袍
+                <br>：應該可以用吧？
+            </p>
+            <button onclick="checkItem(['glasses'], 'ch5-0', 'ch4-3')">離開健康中心</button>
+        </div>
+
+        <div id="ch5-0" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：實驗服跟護目鏡都有了
+                <br>：看來可以去D305了
+                <br>：希望那裡有「人」吧
+            </p>
+            <button onclick="changePage('ch5-1')">前往D305</button>
+        </div>
+
+        <div id="newMesg" style="display:none;">
+            <p>
+                <h3 style="line-height:1.2;">【以下為尚未閱讀的訊息】</h3>
+                <br>【4:44 不明加入聊天】
+                <br>不明：有人撿到我的學生證嗎……
+                <br>不明：可能在二樓D棟到E棟附近
+                <br>不明：拜託撿到的人幫我拿到B202
+                <br>不明：&%#$會殺了我！
+                <br>不明：求你們了，我不想死！！
+                <br>不明：他根本就是——
+                <br>【4:44 管理員已將不明強制退出社群。】
+            </p>
+        </div>
+
+        <div id="ch4-3" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：有訊息！？
+                <br>：明明還是沒訊號啊
+                <span id="hasCardText" style="display:none;">
+                    <br>：學生證？
+                    <br>：應該是我撿到的那張吧
+                    <br>：B202似乎就在樓上
+                    <br>：上樓找看看好了
+                </span>
+                <span id="noCardText" style="display:none;">
+                    <br>：學生證…好像就掉在我來的地方
+                    <br>：要去找嗎？
+                    <br>：但B202似乎就在樓上
+                    <br>：還是要先去教室看看？
+                </span>
+            </p>
+            <button onclick="changePage('ch2-2.2')">去B202</button>
+            <button id="findCardBtn" style="display:none;" onclick="changePage('ch2-4')">找學生證</button>
+        </div>
+
+        <div id="ch2-2.2" class="gamePage" style="display:none;">
+            <h3>教室前</h3>
+            <p>
+               <img src="images/B202.jpg" class="sceneImage"> 
+                ：找到了
+                <br>：真的就在樓上而已
+                <br>：進去吧
+            </p>
+            <button onclick="checkItem(['card'], 'ch2-2.1', 'professor2')">進教室</button>
+        </div>
+
+        <div id="professor2" class="gamePage" style="display:none;">
+            <h1 style="color: #de0000;">死亡</h1>
+            <p>
+                教授？：你…不是我的學生……
+                <br>【教授將你撕成碎片】
+                <br>【非課堂相關人士禁止進入教室。】
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="ch2-4" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：逆著走過來的路回去吧
+                <br>：真是麻煩
+            </p>
+            <button onclick="changePage('ch2-4.1')">往回走</button>
+        </div>
+
+        <div id="ch2-4.1" class="gamePage" style="display:none;">
+            <h3>電梯內</h3>
+            <p>
+                ？？？：同學…你怎麼在搭——
+                <br>：知道啦，學生該走樓梯
+                <br>：明明你自己也在搭電梯，憑什麼啊
+                <br>【不知名存在愣住了，你的san值沒有減少】
+            </p>
+            <button onclick="getItem('card'); changePage('ch2-1.0')">離開電梯</button>
+        </div>
+
+        <div id="ch2-1.0" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                ：是這個嗎？
+                <br>：正面貼了B202
+                <br>：看來也使能是這個了
+                <br>：去B202吧
+            </p>
+            <button onclick="changePage('ch2-1.1')">往B202</button>
+        </div>
+
+        <div id="ch2-5" class="gamePage" style="display:none;">
+            <h3>教室外</h3>
+            <p>
+                ：呼，下課了
+                <br>：跟教授一對一還是太折磨人了
+                <br>：這樣東西就齊了吧
+                <br>：看來可以前往D305了
+            </p>
+            <button onclick="changePage('ch5-1')">前往D305</button>
+        </div>
+
+        <div id="ch5-1" class="gamePage" style="display:none;">
+            <h3>實驗室門口</h3>
+            <p>
+                ：好安靜
+                <br>：這裡也沒人嗎？
+                <br>：進去看看吧
+            </p>
+            <button onclick="checkItem(['glasses', 'clothes'], 'ch5-2', 'lab')">進入D305</button>
+        </div>
+
+        <div id="ch5-2" class="gamePage" style="display:none;">
+            <h3>實驗室內</h3>
+            <p>
+                ：什麼不可抗力因素啊
+                <br>：算了，至少有出去的方法了
+                <br>來找鑰匙吧
+                <span onclick="searchObject()" style="cursor: pointer; color: #06b7ed;">
+                    <b>【搜索】</b>
+                </span>
+            </p>
+            <button id="useR" style="display:none;" onclick="changePage('redKey')">使用紅鑰匙</button>
+            <button id="useB" style="display:none;" onclick="changePage('end1')">使用黑鑰匙</button>
+        </div>
+
+        <div id="end1" class="gamePage" style="display:none;">
+            <h1>逃脫？</h1>
+            <p>
+                陌生人？：同學，你還好嗎？
+                <br>：呃…頭好痛……
+                <br>陌生人？：啊，你還活著，真是太好了
+                <br><b style="color: #de0000;">實驗人員：我就說我們很快就會再見面吧</b>
+                <br>【我逃出來了……嗎？】
+            </p>
+            <button onclick="restartGame()">再玩一次</button>
+            <button onclick="changePage('thanks')">結束遊戲</button>
+        </div>
+
+        <div id="redKey" class="gamePage" style="display:none;">
+            <h1 style="color: #de0000;">【奉獻儀式已開始】</h1>
+            <p>
+                你似乎弄錯了什麼
+                <br>不過，沒關係
+                <br>飢餓的祂收下了你的【禮物】
+                <br>被注視已久的你終於成為了祂的一部份
+                <br><h3 style="line-height:1.2; color: #de0000;">【感謝你的奉獻】</h3>
+                <br>【你的意識逐漸遠去……】
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="anno" style="display:none;">
+            <p style="line-height: normal;">
+                親愛的自願者您好：
+                <br>感謝您對本實驗的支持與信任，並依約前來應聘受試者。
+                <br>惟實驗小組因不可抗力因素，今日恕無法接待各位，敬請見諒。
+                <br>另外，試驗人員離開前，已將本大樓的出入口鑰匙留置於實驗室內。
+                <br>若您需要離開大樓，請自行於實驗室內尋找。
+                <br>造成不便，敬請諒解。
+                <br>相信我們很快就會再見面的。
+                <br>實驗小組 敬啟
+            </p>
+        </div>
+
+        <div id="thanks" class="gamePage" style="display:none;">
+            <h1>【受試者離場通知】</h1>
+            <p>
+                本次實驗已結束
+                <br>感謝您的參與
+                <br><span style="color: #de0000;">請放心，您已脫離祂的視線</span>
+                <br>祝您有美好的一天
+            </p>
+        </div>
+
+        <div id="lowSan" style="display:none;">
+            <p>
+                ：頭好痛……
+                <br>【你的精神狀態正在崩潰，請盡速前往祈禱室】
+                <span id="prayerhint"onclick="showText('提示','prayerRoom','#000000','#de0000')" style="cursor: pointer; color: #4a4a4a;">
+                    <b>【提示】</b>
+                </span>
+            </p>
+            <button id="prayerbtn" style="display:none;" onclick="goToPrayerRoom(); changePage('ch-prayer'); closePopup();">前往祈禱室</button>
+        </div>
+
+        <div id="prayerRoom" style="display:none;">
+            <p>
+                【你眼中隱約出現一條血紅色的指引】
+                ：呃…這好像是往祈禱室的方向……
+                <button id="prayerhintbtn" style="background-color: #de0000; color: #000000;" onclick="visitedprayer=true; goToPrayerRoom(); changePage('visitprayer'); closePopup();">跟著走</button>
+            </p>
+        </div>
+
+        <div id="visitprayer" class="gamePage" style="display:none;">
+            <h3>走廊上</h3>
+            <p>
+                <img src="images/prayerroom.png" class="sceneImage">
+                <br>：這就是祈禱室嗎？
+                <br>：頭好痛…快進去吧
+            </p>
+            <button onclick="changePage('ch-prayer')">進入祈禱室</button>
+        </div>
+
+        <div id="ch-prayer" class="gamePage" style="display:none;">
+            <h3>祈禱室內</h3>
+            <p>
+                <h3 style="line-height:1.2; color: #de0000;"><b>【飢餓的祂需要供養，疲憊的你需要救贖。】
+                <br>【虔誠的子民啊，向祂證明你的忠誠吧。】</b></h3>
+                <br>（除了這兩句詭異的標語和桌上血跡斑斑的剪刀外，祈禱室裡再也沒有其他值得注意的東西。四周安靜得有些不自然）
+                <br>：蛤……？
+                <br>：……只能這樣了嗎？
+            </p>
+            <button onclick="changePage(previousPageId)">直接離開</button>
+            <button onclick="makeOffering()">獻祭一根手指</button>
+        </div>
+
+        <div id="ch-prayer-1" class="gamePage" style="display:none;">
+            <h3>祈禱室內</h3>
+            <p>
+                <h3 style="line-height:1.2; color: #de0000;"><b>【祂為你恢復了精神】</b></h3>
+                <br>【san值上限減少10，san值已回滿】
+                <br>：呃啊…好痛……
+            </p>
+            <button onclick="changePage(previousPageId)">離開</button>
+        </div>
+
+        <div id="lost" class="gamePage" style="display:none;">
+            <h1 style="color: #de0000;">精神崩潰</h1>
+            <p>
+                你的SAN值已經歸零。
+            </p>
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+
+        <div id="jumpScare" style="display:none;">
+            <img id="scareImage" src="" alt="Jump Scare">
+        </div>
+
+        <footer id="gameFooter">
+            <span>逃出理學院</span>
+            <span>Version 1.0</span>
+            <span>© 2026</span>
+        </footer>
+        
+        <script>
+            let visitedprayer = false;
+            let currentPageId = "";
+
+            window.addEventListener("DOMContentLoaded", function() {
+
+                // 重置遊戲狀態
+                gameStarted = false;
+                localStorage.setItem("gameStarted", "false");
+
+                resetInventory();
+                resetSan();
+
+                // 隱藏所有遊戲頁面
+                document.querySelectorAll(".gamePage").forEach(page => {
+                    page.style.display = "none";
+                });
+
+                // 顯示起始畫面
+                document.getElementById("startScreen").style.display = "block";
+
+                // 隱藏 SAN 顯示
+                document.getElementById("sanDisplay").style.display = "none";
+
+            });
+
+            function startGame() {
+                console.log("開始遊戲函式已執行！");
+
+                searchCount = 0;
+                resetInventory();
+                resetSan();
+                gameStarted = true;
+
+                localStorage.setItem("gameStarted", "true");
+                
+                document.getElementById("startScreen").style.display = "none";
+                
+                document.getElementById("sanDisplay").style.display = "block";
+
+                changePage("ch1");
+
+                startSanTimer();
+
+            }
+
+            function changePage(pageId) {
+                currentPageId = pageId;
+
+                let pages = document.querySelectorAll(".gamePage");
+
+                if(pageId=='ch4-3'){
+                    showText('臺師大？？級新生交流群(1,313)','newMesg','#000000','#de0000');
+                    updateCardText();
+                }
+
+                if(pageId=='professor2'){
+                    showJumpScare('images/professor.png');
+                }
+
+                if(pageId=='ch5-2'){
+                    showText('【緊急公告】','anno','#000000','#de0000');
+                }
+
+                pages.forEach(function(page) {
+                   page.style.display = "none";
+               });
+
+               document.getElementById(pageId).style.display = "block";
+            
+                let hideSanPages = ["stair","lost","professor1","lab","professor2","redKey","end1","thanks"];
+
+                if (hideSanPages.includes(pageId)) {
+                    document.getElementById("sanDisplay").style.display = "none";
+                    closePopup();
+                } else {
+                    document.getElementById("sanDisplay").style.display = "block";
+                }
+            }
+
+            let previousPageId = "";
+            function goToPrayerRoom() {
+                previousPageId = currentPageId;
+            }
+
+            function showText(title, content, bgColor = "#000000", textColor = "#aaaaaa") {
+            
+                
+                let text = document.getElementById(content)
+                    ? document.getElementById(content).innerHTML
+                    : content;
+            
+                // 建立暫存容器，解析 HTML
+                let temp = document.createElement("div");
+                temp.innerHTML = text;
+            
+                // 只處理 SAN 警告彈窗
+                if (content === "lowSan") {
+            
+                    let hint = temp.querySelector("#prayerhint");
+                    let btn = temp.querySelector("#prayerbtn");
+            
+                    if (visitedprayer) {
+                        if (hint) hint.style.display = "none";
+                        if (btn) btn.style.display = "block";
+                    } else {
+                        if (hint) hint.style.display = "inline";
+                        if (btn) btn.style.display = "none";
+                    }
+                }
+                if (content === "prayerRoom") {
+
+                    let btn = temp.querySelector("#prayerhintbtn");
+
+                    if (btn) {
+                        btn.style.display = "inline-block";
+                    }
+
+                    text = temp.innerHTML;
+                }
+
+                let popup = document.querySelector(".popup");
+
+                popup.style.backgroundColor = bgColor;
+                popup.style.color = textColor;
+
+                document.getElementById("popupContent").innerHTML =
+                    `<h2>${title}</h2>${temp.innerHTML}`;
+            
+                document.querySelector("#popupContent h2").style.color = textColor;
+
+                document.getElementById("popupOverlay").style.display = "flex";
+            }
+
+            function showImg(title, imagePath, bgColor = "#000000", textColor = "#ffffff") {
+
+                let popup = document.querySelector(".popup");
+
+                // 設定彈窗顏色
+                popup.style.backgroundColor = bgColor;
+                popup.style.color = textColor;
+
+                // 顯示圖片
+                document.getElementById("popupContent").innerHTML = `
+                    <img src="${imagePath}" alt="${title}">
+                `;
+
+                // 顯示彈窗
+                document.getElementById("popupOverlay").style.display = "flex";
+            }
+
+            function closePopup(event) {
+
+                if (event && event.target !== event.currentTarget) {
+                    return;
+                }
+
+                document.getElementById("popupOverlay").style.display = "none";
+                document.getElementById("popupContent").innerHTML = "";
+
+                console.log(
+                    "目前頁面中的 prayerhintbtn：",
+                    document.querySelectorAll("#prayerhintbtn").length
+                );
+            }
+
+            function restartGame() {
+                searchCount = 0;
+                resetInventory();
+                resetSan();
+                lowSanPopupShown = false;
+
+                localStorage.setItem("gameStarted", "true");
+
+                document.getElementById("sanDisplay").style.display = "block";
+
+               changePage("ch1");
+
+               startSanTimer();
+            }
+
+            function showJumpScare(imagePath, duration = 500) {
+
+                let scare = document.getElementById("jumpScare");
+                let img = document.getElementById("scareImage");
+
+                img.src = imagePath;
+
+                scare.style.display = "flex";
+
+                setTimeout(function() {
+                    scare.style.display = "none";
+                }, duration);
+            }
+
+            function updateCardText() {
+
+                if (hasItem("card")) {
+
+                    document.getElementById("hasCardText").style.display = "inline";
+                    document.getElementById("noCardText").style.display = "none";
+                    document.getElementById("findCardBtn").style.display = "none";
+
+                } else {
+
+                    document.getElementById("hasCardText").style.display = "none";
+                    document.getElementById("noCardText").style.display = "inline";
+                    document.getElementById("findCardBtn").style.display = "inline-block";
+
+                }
+
+            }
+
+            function searchObject() {
+
+                if (searchCount === 0) {
+
+                    getItem('keyR');
+                    document.getElementById("useR").style.display = "inline-block";
+
+                    searchCount++;
+
+                } else if (searchCount === 4) {
+
+                    getItem('keyB');
+                    document.getElementById("useB").style.display = "inline-block";
+                    searchCount++;
+
+                } else {
+
+                    showText("一無所獲", "什麼都沒找到。");
+                    searchCount++;
+
+                }
+            }
+        </script>
+        <script src="js/san.js"></script>
+        <script src="js/items.js"></script>
+    </body>
+</html>
