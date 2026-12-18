@@ -77,14 +77,14 @@
 
             /* 彈窗標題 */
             .popupContent h2 {
-                font-size: 60px;
+                font-size: 32px !important;
                 margin-top: 0;
                 margin-bottom: 20px;
             }
     
             /* 彈窗內文 */
-            .popupContent p {
-                font-size: 24px;
+            #popupContent p  {
+                font-size: 24px !important;
                 line-height: 1.8;
     
                 white-space: pre-line;
@@ -939,12 +939,6 @@
                     `<h2>${title}</h2>${temp.innerHTML}`;
             
                 document.querySelector("#popupContent h2").style.color = textColor;
-
-                document.getElementById("popupContent").style.fontSize = "50px";
-
-                document.querySelector("#popupContent h2").style.fontSize = "60px";
-
-                document.querySelectorAll("#popupContent p").forEach(p => {p.style.fontSize = "50px";});
 
                 document.getElementById("popupOverlay").style.display = "flex";
             }
