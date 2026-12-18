@@ -969,6 +969,9 @@
                 resetSan();
                 lowSanPopupShown = false;
 
+                document.getElementById("useR").style.display = "none";
+                document.getElementById("useB").style.display = "none";
+
                 console.log("已重置", searchCount);
 
                 localStorage.setItem("gameStarted", "true");
@@ -1015,7 +1018,7 @@
             let searchCount=0;
             function searchObject() {
 
-                if (searchCount === 1) {
+                if (searchCount === 0) {
 
                     getItem('keyR');
                     document.getElementById("useR").style.display = "inline-block";
