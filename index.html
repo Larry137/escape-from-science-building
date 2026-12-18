@@ -805,6 +805,7 @@
 
                 resetInventory();
                 resetSan();
+                searchCount=0;
 
                 // 隱藏所有遊戲頁面
                 document.querySelectorAll(".gamePage").forEach(page => {
@@ -968,6 +969,8 @@
                 resetSan();
                 lowSanPopupShown = false;
 
+                console.log("已重置", searchCount);
+
                 localStorage.setItem("gameStarted", "true");
 
                 document.getElementById("sanDisplay").style.display = "block";
@@ -1009,16 +1012,17 @@
 
             }
 
+            let searchCount=0;
             function searchObject() {
 
-                if (searchCount === 0) {
+                if (searchCount === 1) {
 
                     getItem('keyR');
                     document.getElementById("useR").style.display = "inline-block";
 
                     searchCount++;
 
-                } else if (searchCount === 4) {
+                } else if (searchCount === 5) {
 
                     getItem('keyB');
                     document.getElementById("useB").style.display = "inline-block";
