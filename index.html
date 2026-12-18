@@ -940,6 +940,12 @@
             
                 document.querySelector("#popupContent h2").style.color = textColor;
 
+                document.getElementById("popupContent").style.fontSize = "50px";
+
+                document.querySelector("#popupContent h2").style.fontSize = "60px";
+
+                document.querySelectorAll("#popupContent p").forEach(p => {p.style.fontSize = "50px";});
+
                 document.getElementById("popupOverlay").style.display = "flex";
             }
 
